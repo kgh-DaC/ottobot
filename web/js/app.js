@@ -12,6 +12,7 @@ import { initCalib } from './ui-calib.js';
 import { initDemoPanel } from './ui-demo.js';
 import { initPins } from './ui-pins.js';
 import { initTwin } from './ui-twin.js';
+import { initCode } from './ui-code.js';
 import { initMasonry } from './layout.js';
 
 const link = new Link();
@@ -491,6 +492,7 @@ initCalib(ctx);
 initPins();
 let twin = null;
 try { twin = initTwin(ctx); } catch (e) { console.error('3D 형상 초기화 실패', e); }
+try { initCode(ctx, twin); } catch (e) { console.error('내 코드 시뮬레이션 초기화 실패', e); }
 initMasonry($('#cards'));
 setConnUi('off');
 refreshControls();

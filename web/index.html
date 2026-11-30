@@ -63,6 +63,56 @@
     <p class="muted small">다리·팔 움직임은 보낸 명령으로 계산한 근사이고, 기울기·거리·터치·넘어짐은 로봇 센서 값입니다. LED는 보낸 입모양·그림·글자를 보여 줍니다.</p>
   </section>
 
+  <!-- 시뮬레이션: 내 코드 -->
+  <section class="card code-card" id="cardCode" aria-labelledby="hCode">
+    <h2 id="hCode">내 코드 시뮬레이션 <span class="muted small" id="cdState"></span></h2>
+    <p class="muted small">AI가 만들어 준 아두이노 코드(.ino)를 붙여 넣고 실행하면, 로봇 없이 위 3D Otto가 코드대로 움직입니다. 로봇·데모에 연결되어 있으면 먼저 연결을 해지하세요.</p>
+    <textarea id="cdSrc" rows="14" spellcheck="false" aria-label="아두이노 코드" placeholder="AI가 만들어 준 아두이노 코드(.ino 전체: setup()과 loop() 포함)를 붙여 넣으세요."></textarea>
+    <div class="row wrap">
+      <button id="cdFile" type="button">.ino 파일 열기</button>
+      <input type="file" id="cdFileIn" accept=".ino,.txt,.cpp,.c,.h" hidden>
+      <select id="cdExample" aria-label="예제 넣기">
+        <option value="">예제 넣기…</option>
+        <option value="otto">Otto 라이브러리: 걷기·노래·입모양</option>
+        <option value="sensor">Servo 직접 + 초음파·터치</option>
+        <option value="matrix">LED 매트릭스 + 팔</option>
+      </select>
+      <button id="cdCheck" type="button">오류 검사</button>
+      <button id="cdRun" type="button" class="primary" title="Ctrl+Enter">▶ 코드 실행</button>
+      <button id="cdStop" type="button" disabled>■ 멈춤</button>
+      <button id="cdExit" type="button" title="3D를 다시 로봇 명령·센서 표시로 돌려놓습니다">시뮬레이션 끝내기</button>
+    </div>
+    <div id="cdErr" class="hidden"></div>
+    <div id="cdPins" class="muted small mono"></div>
+    <div class="row wrap">
+      <label class="grow">장애물 거리 <output id="cdDistOut">80 cm</output>
+        <input type="range" id="cdDist" min="2" max="300" value="80">
+      </label>
+    </div>
+    <div class="row wrap">
+      <button id="cdTouch" type="button" title="3D 머리 위 터치 센서를 눌러도 됩니다">터치 (누르고 있기)</button>
+      <button id="cdFallF" type="button">앞으로 넘어뜨리기</button>
+      <button id="cdFallS" type="button">옆으로 넘어뜨리기</button>
+      <button id="cdStand" type="button">바로 세우기</button>
+      <button id="cdLoud" type="button">큰 소리</button>
+      <label class="chk"><input type="checkbox" id="cdSound" checked> 부저 소리 내기</label>
+    </div>
+    <div id="cdOut" class="cd-out mono small" aria-live="off"></div>
+    <div class="row">
+      <input type="text" id="cdTermIn" class="grow" placeholder="코드의 Serial로 보낼 글자 (Enter)" autocomplete="off">
+      <button id="cdTermSend" type="button">보내기</button>
+      <button id="cdOutClr" type="button">지우기</button>
+    </div>
+    <details class="muted small"><summary>시뮬레이터가 하는 일과 한계</summary>
+      <ul>
+        <li>가상 배선은 실제 Otto와 같습니다: 다리 D2(왼다리)·D3(오른다리)·D4(왼발목)·D5(오른발목), 팔 D6·D7(오른팔은 반대로 달려 있어 각도가 거꾸로), 부저 D13, 초음파 Trig D8·Echo D9, 터치 A0(눌림 HIGH), 소리 A6, LED 매트릭스 DIN A3·CS A2·CLK A1, MPU6050 I2C 0x68.</li>
+        <li>쓸 수 있는 라이브러리: <code>Servo</code>, <code>Otto</code>(OttoDIYLib 걷기·노래·입모양), <code>LedControl</code>, <code>Wire</code>(MPU6050 레지스터), <code>SoftwareSerial</code>, <code>EEPROM</code>.</li>
+        <li>걸어서 이동하는 거리·방향은 발목·엉덩이 각도로 계산한 근사입니다. 앞으로 걸으면 장애물이 가까워집니다.</li>
+        <li>오류 검사는 괄호 짝, 세미콜론 누락, 잘못 쓴 이름, 함수 값 개수 같은 흔한 실수를 찾습니다. 컴파일러가 아니므로 업로드 전에는 아두이노 IDE에서 꼭 컴파일하세요(Otto 펌웨어는 Flash 30,720B 한도도 확인).</li>
+      </ul>
+    </details>
+  </section>
+
   <!-- 이동 -->
   <section class="card" id="cardMove" aria-labelledby="hMove">
     <h2 id="hMove">이동</h2>
@@ -293,6 +343,7 @@
      원본은 js/*.js, 고친 뒤 python tools/build_web_bundle.py 로 다시 생성 -->
 <!-- three.js r160 + OrbitControls 로컬 묶음(SMARS 트윈과 같은 파일, 인터넷 불필요). 3D 카드에서만 쓴다 -->
 <script src="vendor/three-r160-bundle.js"></script>
+<script src="js/arduino_sim.js"></script><!-- 내 코드 시뮬레이션 엔진(원본: SMARS 저장소 twin/web/arduino_sim.js) -->
 <script src="js/bundle.js"></script>
 </body>
 </html>

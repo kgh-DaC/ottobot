@@ -204,3 +204,24 @@ table.pintable { width: 100%; border-collapse: collapse; font-size: .85rem; }
   .log li .t, .log li .x { display: none; }
   .dpad { grid-template-columns: repeat(3, 1fr); }
 }
+
+/* 내 코드 시뮬레이션 카드 */
+.code-card { grid-column: span 2; }
+@media (max-width: 900px) { .code-card { grid-column: 1 / -1; } }
+.hidden { display: none !important; }
+.grow { flex: 1; }
+#cdSrc { width: 100%; box-sizing: border-box; margin: 6px 0; font: 12.5px/1.45 ui-monospace, Consolas, monospace; tab-size: 2;
+  background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px; resize: vertical; }
+#cdErr { margin: 6px 0; padding: 8px 10px; border-radius: 8px; font-size: 13px; line-height: 1.6; }
+#cdErr.err { background: var(--err); color: var(--bad); border: 1px solid var(--bad); }
+#cdErr.warn { background: var(--event); color: var(--warn); border: 1px solid var(--warn); }
+#cdErr.ok { color: var(--ok); border: 1px solid var(--ok); }
+#cdErr .it { display: block; cursor: pointer; border-radius: 4px; padding: 1px 4px; }
+#cdErr .it:hover { background: rgba(127, 127, 127, .15); }
+#cdPins { margin: 4px 0; word-break: break-all; }
+.cd-out { height: 140px; overflow: auto; margin-top: 6px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+.cd-out .tx { color: var(--accent); }
+.cd-out .err { color: var(--bad); }
+.cd-out .warn { color: var(--warn); }
+.cd-out .sys { color: var(--muted); }
+#cdTouch.active { background: var(--ok); color: #fff; }

@@ -310,6 +310,7 @@ export function initTwin(ctx) {
 
   function updateNote() {
     if (!note) return;
+    if (S.direct) { note.textContent = '시뮬레이션 — 내 코드가 쓴 서보 각도·LED로 움직입니다(걷는 이동은 근사)'; return; }
     const parts = [];
     parts.push(ctx.robot.connected ? '연결됨 — 보낸 명령과 센서 값으로 움직입니다' : '연결 안 됨 — 연결하면(데모 로봇 포함) 명령·센서에 따라 움직입니다');
     if (S.hasTilt) parts.push(`기울기 앞뒤 ${S.pitch}° · 좌우 ${S.roll}°`);
@@ -345,8 +346,12 @@ export function initTwin(ctx) {
     let legsCmd = [90, 90, 90, 90];
     let lift = 0, wob = 0;
     let armT = S.armsTarget;
+    const D = S.direct ? S.direct() : null;   // 시뮬레이션 "내 코드": 코드가 쓴 서보 각도·표시·센서
 
-    if (S.move) {
+    if (D) {
+      legsCmd = D.legs.map((v) => (v == null ? 90 : v));
+      armT = D.arms.map((v) => (v == null ? 90 : v));
+    } else if (S.move) {
       const g = gait(S.move.id, S.move.size);
       if (g) {
         const T = S.move.period / (g.fast || 1);
@@ -378,6 +383,30 @@ export function initTwin(ctx) {
     // 서보처럼 따라가게(부드럽게)
     for (let i = 0; i < 4; i++) S.legs[i] = lerp(S.legs[i], legsCmd[i], Math.min(1, dt * 14));
     for (let i = 0; i < 2; i++) S.arms[i] = lerp(S.arms[i], armT[i], Math.min(1, dt * 8));
+
+    if (D) {
+      // 걷기 이동(근사): 발목이 기울어 한 발이 들리면, 바닥에 붙은 발의 엉덩이 회전만큼 몸이 돌고 나아간다.
+      // 부호·크기는 Otto.cpp walk/turn 진동자 값으로 맞춤(전진 약 4cm/주기, 회전 약 18°/주기)
+      const tilt = ((S.legs[2] - 90) + (S.legs[3] - 90)) / 2;
+      const planted = tilt > 3 ? 1 : tilt < -3 ? 0 : -1;
+      if (S.prevLegs && planted >= 0) {
+        const dth = rad(S.legs[planted] - S.prevLegs[planted]);
+        const d = 0.8 * (planted === 0 ? 2.4 : -2.4) * dth;
+        S.gz -= Math.cos(S.yaw) * d; S.gx -= Math.sin(S.yaw) * d;
+        S.yaw += 0.45 * dth;
+        if (d && S.onTravel) S.onTravel(d);
+      }
+      S.prevLegs = S.legs.slice();
+      // 센서·표시는 시뮬레이션 세계 값
+      S.hasTilt = true; S.pitch = D.pitch; S.roll = D.roll;
+      S.dist = D.dist; S.touch = D.touch ? 1 : 0;
+      const fk = JSON.stringify(D.face);
+      if (fk !== S.directFaceKey) {
+        S.directFaceKey = fk;
+        S.face = D.face.kind === 'text' ? { kind: 'text', cols: textColumns(D.face.text), t0: now } : D.face;
+        faceKey = '';
+      }
+    } else S.prevLegs = null;
 
     // 다리: 엉덩이 = Y축(왼쪽 서보 그대로, 오른쪽은 대칭), 발목 = Z축
     legs[0].hip.rotation.y = rad(S.legs[0] - 90);
@@ -466,6 +495,7 @@ export function initTwin(ctx) {
   let greeting = false;
   async function pressTouch() {
     S.touchFlash = performance.now();
+    if (S.direct && S.onTouchPress) { S.onTouchPress(); return; }   // 내 코드 실행 중: 가상 터치 센서를 누른다
     const r = ctx.robot;
     if (!r.connected) {
       ctx.toast('연결 안 됨: 3D에서만 터치 인사(기쁨 제스처 → HELLO)를 보여 줍니다. 로봇을 연결하면 로봇도 같이 움직입니다.');
@@ -521,5 +551,19 @@ export function initTwin(ctx) {
     const rc = renderer.domElement.getBoundingClientRect();
     return { x: rc.left + (v.x + 1) / 2 * rc.width, y: rc.top + (1 - v.y) / 2 * rc.height };
   }
-  return { state: S, pressTouch, touchScreenPos };
+  // 시뮬레이션 "내 코드"(ui-code.js): getter() → { legs[4], arms[2], face, dist, touch, pitch, roll }
+  function setDirect(getter, { onTravel, onTouch } = {}) {
+    goHome();
+    S.direct = getter; S.onTravel = onTravel; S.onTouchPress = onTouch;
+    S.directFaceKey = ''; S.prevLegs = null;
+    updateNote(); kick();
+  }
+  function clearDirect() {
+    S.direct = null; S.onTravel = null; S.onTouchPress = null; S.prevLegs = null;
+    S.hasTilt = false; S.dist = null; S.touch = 0;
+    setFace({ kind: 'mouth', id: 10 });
+    updateNote();
+  }
+  function resetPose() { S.yaw = 0; S.gx = 0; S.gz = 0; }
+  return { state: S, pressTouch, touchScreenPos, setDirect, clearDirect, resetPose };
 }
