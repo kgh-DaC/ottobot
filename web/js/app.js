@@ -453,10 +453,10 @@ function setupConnection() {
   const sel = $('#transport');
   const saved = store.get('transport', null);
   const simProg = $('#simProg');
-  // 시뮬레이션 = 가상 로봇(값 'demo') + 프로그램 선택(기본 펌웨어 / 내 코드). 예전에 저장된 'code'는 시뮬레이션·내 코드로 읽는다
-  if (saved === 'code') { sel.value = 'demo'; simProg.value = 'code'; }
+  // 시뮬레이션 = 가상 로봇(값 'demo') + 프로그램 선택(기본 펌웨어 / 내 코드). 예전에 저장된 'code'는 시뮬레이션으로 읽는다
+  if (saved === 'code') sel.value = 'demo';
   else if (saved && [...sel.options].some((o) => o.value === saved)) sel.value = saved;
-  if (store.get('simProg', 'fw') === 'code') simProg.value = 'code';
+  simProg.value = 'fw';   // 시뮬레이션 프로그램은 열 때마다 기본 펌웨어로 시작한다(내 코드는 직접 골라야 함)
   if (!bleSupported()) {
     banner('noble', '<b>이 브라우저는 Web Bluetooth를 지원하지 않습니다</b> (iPhone/iPad, Firefox 등). 데스크톱 Chrome/Edge 또는 안드로이드 Chrome에서 여세요. 지금은 <b>시뮬레이션</b>으로 화면을 시험할 수 있습니다.', 'warn');
     if (sel.value === 'ble') sel.value = 'demo';
