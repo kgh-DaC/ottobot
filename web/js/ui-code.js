@@ -245,7 +245,7 @@ export function initCode(ctx, twin) {
     $('#cdState').textContent = running ? '실행 중' : sim ? '멈춤' : '';
   }
   function run() {
-    if (ctx.robot.connected) { ctx.toast('로봇(또는 데모)에 연결되어 있습니다. 내 코드 시뮬레이션은 연결을 해지한 뒤 실행하세요.', 'warn'); return; }
+    if (ctx.robot.connected) { ctx.toast('로봇(또는 기본 펌웨어 시뮬레이션)에 연결되어 있습니다. 내 코드는 연결을 해지한 뒤 실행하세요.', 'warn'); return; }
     const c = doCheck(true);
     if (c.errors.length) { logLine(`오류 ${c.errors.length}개 — 코드 칸 아래 목록을 보고 고친 뒤 다시 실행하세요.`, 'err'); return; }
     if (sim) sim.stop();
@@ -276,7 +276,7 @@ export function initCode(ctx, twin) {
     $('#cdPins').textContent = '';
     setUi();
   });
-  // 실제 로봇·데모에 연결하면 시뮬레이션을 끝내고 3D를 돌려준다
+  // 실제 로봇·기본 펌웨어 시뮬레이션에 연결하면 시뮬레이션을 끝내고 3D를 돌려준다
   ctx.link.on('status', (s) => { if (s === 'connected' && sim) $('#cdExit').click(); });
 
   // ---------- 코드 입력 ----------

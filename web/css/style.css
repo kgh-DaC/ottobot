@@ -206,8 +206,8 @@ table.pintable { width: 100%; border-collapse: collapse; font-size: .85rem; }
 }
 
 /* 내 코드 시뮬레이션 카드 */
-.code-card { grid-column: span 2; }
-@media (max-width: 900px) { .code-card { grid-column: 1 / -1; } }
+/* 3D 카드 위에 한 줄 전체로 놓는다(시뮬레이션·내 코드를 골랐을 때만 보임) */
+.code-card { grid-column: 1 / -1; }
 .hidden { display: none !important; }
 .grow { flex: 1; }
 #cdSrc { width: 100%; box-sizing: border-box; margin: 6px 0; font: 12.5px/1.45 ui-monospace, Consolas, monospace; tab-size: 2;

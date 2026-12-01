@@ -17,7 +17,13 @@
       <select id="transport">
         <option value="ble">블루투스 BLE (기본)</option>
         <option value="serial">USB 케이블</option>
-        <option value="demo">데모 로봇 (하드웨어 없이)</option>
+        <option value="demo">시뮬레이션 (하드웨어 없이)</option>
+      </select>
+    </label>
+    <label class="sel" id="simProgWrap" hidden title="가상 로봇에서 돌릴 프로그램">가상 로봇 프로그램
+      <select id="simProg">
+        <option value="fw">기본 펌웨어 (Otto 명령 규약)</option>
+        <option value="code">내 코드 (바이브코딩 .ino)</option>
       </select>
     </label>
     <label class="chk" id="showAllWrap" title="이름이 otto로 시작하지 않는 기기도 목록에 보여줍니다">
@@ -40,7 +46,7 @@
     <li>휴대폰이나 다른 PC가 로봇에 연결돼 있으면 먼저 끊으세요. BLE 모듈은 한 번에 하나만 연결됩니다.</li>
     <li>Windows 설정의 블루투스 장치에 로봇을 "페어링"할 필요는 없습니다. 브라우저가 직접 연결합니다.</li>
     <li>이 페이지는 <code>http://localhost:8000</code>처럼 로컬 서버로 열어야 합니다(파일을 더블클릭해 열면 블루투스가 막힙니다).</li>
-    <li>지원 브라우저: 데스크톱 Chrome/Edge, 안드로이드 Chrome. iPhone/iPad(Safari)는 지원하지 않습니다 — 데모 모드로 화면만 시험할 수 있습니다.</li>
+    <li>지원 브라우저: 데스크톱 Chrome/Edge, 안드로이드 Chrome. iPhone/iPad(Safari)는 지원하지 않습니다 — 시뮬레이션으로 화면만 시험할 수 있습니다.</li>
     <li>USB 케이블: 목록에서 로봇의 COM 포트(예: COM10)를 고르세요. 연결하면 로봇이 재시작되어 약 3초 뒤 응답합니다. Arduino 시리얼 모니터·업로드 도구는 닫고 연결하세요. USB 전원만으로는 서보를 여러 개 움직일 때 전원이 부족할 수 있으니 배터리도 켜 두세요.</li>
   </ol>
   <p id="robotInfo" class="muted">로봇 정보: 연결 후 표시</p>
@@ -50,23 +56,10 @@
 
 <main class="grid" id="cards">
 
-  <!-- 3D 형상 -->
-  <section class="card twin-card" id="cardTwin" aria-labelledby="hTwin">
-    <h2 id="hTwin">3D 로봇 <span class="muted small">(끌어서 돌리기 · 휠로 확대)</span></h2>
-    <div id="twin" class="twin" role="img" aria-label="Otto 3D 형상: 보낸 명령과 센서 값에 따라 움직입니다"></div>
-    <div class="row wrap">
-      <button id="twinReset" type="button">시점 초기화</button>
-      <button id="twinTouch" type="button" title="머리 위 터치 센서를 누른 것과 같습니다">머리 터치</button>
-      <span id="twinNote" class="muted small" aria-live="off"></span>
-    </div>
-    <p class="muted small"><b>머리 위 초록 테두리 원판(터치 센서)</b>을 누르면 실제 터치와 같습니다: 멈춰 있으면 기쁨 제스처 → HELLO → 원위치, 움직이는 중이면 정지('자동 반응 → 터치 반응'이 켜져 있을 때).</p>
-    <p class="muted small">다리·팔 움직임은 보낸 명령으로 계산한 근사이고, 기울기·거리·터치·넘어짐은 로봇 센서 값입니다. LED는 보낸 입모양·그림·글자를 보여 줍니다.</p>
-  </section>
-
   <!-- 시뮬레이션: 내 코드 -->
-  <section class="card code-card" id="cardCode" aria-labelledby="hCode">
-    <h2 id="hCode">내 코드 시뮬레이션 <span class="muted small" id="cdState"></span></h2>
-    <p class="muted small">AI가 만들어 준 아두이노 코드(.ino)를 붙여 넣고 실행하면, 로봇 없이 위 3D Otto가 코드대로 움직입니다. 로봇·데모에 연결되어 있으면 먼저 연결을 해지하세요.</p>
+  <section class="card code-card" id="cardCode" aria-labelledby="hCode" hidden>
+    <h2 id="hCode">시뮬레이션: 내 코드 <span class="muted small" id="cdState"></span></h2>
+    <p class="muted small">AI가 만들어 준 아두이노 코드(.ino)를 붙여 넣고 실행하면, 로봇 없이 3D Otto가 코드대로 움직입니다. 가상 로봇 프로그램을 "기본 펌웨어"로 바꾸거나 다른 연결 방식을 고르면 코드 실행이 끝납니다.</p>
     <textarea id="cdSrc" rows="14" spellcheck="false" aria-label="아두이노 코드" placeholder="AI가 만들어 준 아두이노 코드(.ino 전체: setup()과 loop() 포함)를 붙여 넣으세요."></textarea>
     <div class="row wrap">
       <button id="cdFile" type="button">.ino 파일 열기</button>
@@ -111,6 +104,19 @@
         <li>오류 검사는 괄호 짝, 세미콜론 누락, 잘못 쓴 이름, 함수 값 개수 같은 흔한 실수를 찾습니다. 컴파일러가 아니므로 업로드 전에는 아두이노 IDE에서 꼭 컴파일하세요(Otto 펌웨어는 Flash 30,720B 한도도 확인).</li>
       </ul>
     </details>
+  </section>
+
+  <!-- 3D 형상 -->
+  <section class="card twin-card" id="cardTwin" aria-labelledby="hTwin">
+    <h2 id="hTwin">3D 로봇 <span class="muted small">(끌어서 돌리기 · 휠로 확대)</span></h2>
+    <div id="twin" class="twin" role="img" aria-label="Otto 3D 형상: 보낸 명령과 센서 값에 따라 움직입니다"></div>
+    <div class="row wrap">
+      <button id="twinReset" type="button">시점 초기화</button>
+      <button id="twinTouch" type="button" title="머리 위 터치 센서를 누른 것과 같습니다">머리 터치</button>
+      <span id="twinNote" class="muted small" aria-live="off"></span>
+    </div>
+    <p class="muted small"><b>머리 위 초록 테두리 원판(터치 센서)</b>을 누르면 실제 터치와 같습니다: 멈춰 있으면 기쁨 제스처 → HELLO → 원위치, 움직이는 중이면 정지('자동 반응 → 터치 반응'이 켜져 있을 때).</p>
+    <p class="muted small">다리·팔 움직임은 보낸 명령으로 계산한 근사이고, 기울기·거리·터치·넘어짐은 로봇 센서 값입니다. LED는 보낸 입모양·그림·글자를 보여 줍니다.</p>
   </section>
 
   <!-- 이동 -->
@@ -285,7 +291,7 @@
 
   <!-- 데모 패널 -->
   <section class="card demo" id="cardDemo" aria-labelledby="hDemo" hidden>
-    <h2 id="hDemo">데모 로봇 조작</h2>
+    <h2 id="hDemo">시뮬레이션 로봇 조작 <span class="muted small">(기본 펌웨어)</span></h2>
     <p class="muted small">가상 로봇의 "주변 세계"를 바꿉니다. 실제 펌웨어 규칙대로 반응합니다.</p>
     <div class="row wrap">
       <button id="dmTouch" type="button">터치 (누르고 있기)</button>

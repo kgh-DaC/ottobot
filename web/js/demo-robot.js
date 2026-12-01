@@ -79,8 +79,8 @@ export class DemoRobot {
   async connect() {
     await delay(300);
     this.connected = true;
-    this._status('connected', '데모 로봇');
-    this._log('데모 로봇에 연결했습니다(가상). 실물 펌웨어 규칙대로 응답합니다.');
+    this._status('connected', '시뮬레이션');
+    this._log('시뮬레이션(가상 로봇·기본 펌웨어)에 연결했습니다. 실물 펌웨어 규칙대로 응답합니다.');
     if (!this.timer) this.timer = setInterval(() => this._tick(), TICK);
     if (this.bootPending) { this.bootPending = false; this._bootMessages(); }
   }
@@ -88,12 +88,12 @@ export class DemoRobot {
   async disconnect() {
     this.connected = false;
     // 연결이 끊긴 로봇은 계속 돈다(감시가 MOVE를 멈춤) — 실물과 같게 루프는 유지
-    this._status('disconnected', '데모 로봇 연결을 끊었습니다');
+    this._status('disconnected', '시뮬레이션 연결을 끊었습니다');
   }
 
   /** 데모 패널: 재부팅(센서 재감지) */
   reboot() {
-    this._log(`데모 로봇 재부팅 (MPU ${this.hw.mpu ? '있음' : '없음'}, 초음파 ${this.hw.ultra ? '있음' : '없음'})`);
+    this._log(`가상 로봇 재부팅 (MPU ${this.hw.mpu ? '있음' : '없음'}, 초음파 ${this.hw.ultra ? '있음' : '없음'})`);
     this._boot();
     this._bootMessages();
   }

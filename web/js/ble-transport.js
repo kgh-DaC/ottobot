@@ -55,7 +55,7 @@ export class BleTransport {
 
   async connect({ reuse = false } = {}) {
     if (!bleSupported()) {
-      throw new Error('이 브라우저는 Web Bluetooth를 지원하지 않습니다. 데스크톱 Chrome/Edge 또는 안드로이드 Chrome을 쓰거나 데모 모드로 시험하세요.');
+      throw new Error('이 브라우저는 Web Bluetooth를 지원하지 않습니다. 데스크톱 Chrome/Edge 또는 안드로이드 Chrome을 쓰거나 시뮬레이션으로 시험하세요.');
     }
     this._manual = false;
     if (!reuse || !this.device) {

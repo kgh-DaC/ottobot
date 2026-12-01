@@ -312,7 +312,7 @@ export function initTwin(ctx) {
     if (!note) return;
     if (S.direct) { note.textContent = '시뮬레이션 — 내 코드가 쓴 서보 각도·LED로 움직입니다(걷는 이동은 근사)'; return; }
     const parts = [];
-    parts.push(ctx.robot.connected ? '연결됨 — 보낸 명령과 센서 값으로 움직입니다' : '연결 안 됨 — 연결하면(데모 로봇 포함) 명령·센서에 따라 움직입니다');
+    parts.push(ctx.robot.connected ? '연결됨 — 보낸 명령과 센서 값으로 움직입니다' : '연결 안 됨 — 연결하면(시뮬레이션 포함) 명령·센서에 따라 움직입니다');
     if (S.hasTilt) parts.push(`기울기 앞뒤 ${S.pitch}° · 좌우 ${S.roll}°`);
     if (S.dist != null) parts.push(`거리 ${S.dist} cm`);
     if (S.state === ST.FALLEN) parts.push('넘어짐');

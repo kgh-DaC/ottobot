@@ -123,9 +123,10 @@ function getTransport(kind) {
 
 function setConnUi(s, detail = '') {
   const pill = $('#connStatus');
-  const txt = { off: '● 연결 안 됨', connecting: '◌ 연결 중…', on: `● 연결됨${detail ? ' · ' + detail : ''}`, lost: '✕ 연결 끊김' }[s];
+  const codeSim = $('#transport').value === 'demo' && $('#simProg').value === 'code';   // 시뮬레이션·내 코드: 링크 없이 실행
+  const txt = { off: codeSim ? '● 시뮬레이션 · 내 코드' : '● 연결 안 됨', connecting: '◌ 연결 중…', on: `● 연결됨${detail ? ' · ' + detail : ''}`, lost: '✕ 연결 끊김' }[s];
   pill.textContent = txt;
-  pill.className = `pill ${{ off: 'off', connecting: 'busy', on: 'on', lost: 'bad' }[s]}`;
+  pill.className = `pill ${{ off: codeSim ? 'on' : 'off', connecting: 'busy', on: 'on', lost: 'bad' }[s]}`;
   $('#btnConnect').disabled = s === 'connecting' || s === 'on';
   $('#btnDisconnect').disabled = s !== 'on';
   $('#transport').disabled = s === 'connecting' || s === 'on';
@@ -183,7 +184,7 @@ function applyTelemetry() {
 link.on('status', (s, detail) => {
   robot.connected = s === 'connected';
   if (s === 'connected') {
-    setConnUi('on', currentKind === 'demo' ? '데모' : currentKind === 'serial' ? 'USB' : (detail || 'BLE'));
+    setConnUi('on', currentKind === 'demo' ? '시뮬레이션 · 기본 펌웨어' : currentKind === 'serial' ? 'USB' : (detail || 'BLE'));
     logRow('', '', `연결됨 (${currentKind})`, 'info');
   } else {
     setConnUi(detail?.includes('사용자') || detail?.includes('끊었습니다') ? 'off' : 'lost');
@@ -325,6 +326,7 @@ function emergencyStop() {
   pointerMove = null;
   toggleMove = null;
   $$('.dir.pressed').forEach((b) => b.classList.remove('pressed'));
+  if (!$('#cardCode').hidden && !$('#cdStop').disabled) $('#cdStop').click();   // 시뮬레이션 내 코드 실행도 멈춘다
   if (!robot.connected) return;
   link.stop().catch((e) => toast(e.message, 'bad'));
   updateMoveStatus();
@@ -450,9 +452,13 @@ function setupMove() {
 function setupConnection() {
   const sel = $('#transport');
   const saved = store.get('transport', null);
-  if (saved && [...sel.options].some((o) => o.value === saved)) sel.value = saved;
+  const simProg = $('#simProg');
+  // 시뮬레이션 = 가상 로봇(값 'demo') + 프로그램 선택(기본 펌웨어 / 내 코드). 예전에 저장된 'code'는 시뮬레이션·내 코드로 읽는다
+  if (saved === 'code') { sel.value = 'demo'; simProg.value = 'code'; }
+  else if (saved && [...sel.options].some((o) => o.value === saved)) sel.value = saved;
+  if (store.get('simProg', 'fw') === 'code') simProg.value = 'code';
   if (!bleSupported()) {
-    banner('noble', '<b>이 브라우저는 Web Bluetooth를 지원하지 않습니다</b> (iPhone/iPad, Firefox 등). 데스크톱 Chrome/Edge 또는 안드로이드 Chrome에서 여세요. 지금은 <b>데모 로봇</b>으로 화면을 시험할 수 있습니다.', 'warn');
+    banner('noble', '<b>이 브라우저는 Web Bluetooth를 지원하지 않습니다</b> (iPhone/iPad, Firefox 등). 데스크톱 Chrome/Edge 또는 안드로이드 Chrome에서 여세요. 지금은 <b>시뮬레이션</b>으로 화면을 시험할 수 있습니다.', 'warn');
     if (sel.value === 'ble') sel.value = 'demo';
     sel.querySelector('option[value=ble]').disabled = true;
   }
@@ -460,11 +466,34 @@ function setupConnection() {
   if (!window.isSecureContext) {
     banner('insecure', '<b>보안 컨텍스트가 아닙니다.</b> 블루투스·USB는 index.html을 직접 열거나(file://) https·http://localhost 에서만 됩니다. Chrome 또는 Edge로 web/index.html을 여세요.', 'bad');
   }
+  let wasCode = false;
   const syncKind = () => {
+    const sim = sel.value === 'demo';
+    const code = sim && simProg.value === 'code';   // 내 코드: 링크 연결 없이 코드 입력 카드에서 실행한다
+    $('#simProgWrap').hidden = !sim;
     $('#showAllWrap').hidden = sel.value !== 'ble';
-    $('#cardDemo').hidden = sel.value !== 'demo' || !transports.demo;
+    $('#cardDemo').hidden = !sim || code || !transports.demo;
+    $('#btnConnect').hidden = code;
+    $('#btnDisconnect').hidden = code;
+    $('#cardCode').hidden = !code;
+    if (code) { if (!robot.connected) setConnUi('off'); }
+    else {
+      $('#cdExit')?.click();   // 기본 펌웨어·다른 방식으로 바꾸면 실행 중인 코드를 멈추고 3D를 돌려준다
+      if (wasCode && !robot.connected) setConnUi('off');
+    }
+    wasCode = code;
   };
-  sel.addEventListener('change', syncKind);
+  sel.addEventListener('change', () => { store.set('transport', sel.value); syncKind(); });
+  simProg.addEventListener('change', async () => {
+    store.set('simProg', simProg.value);
+    // 기본 펌웨어 가상 로봇에 연결된 채로 내 코드로 바꾸면 연결을 끊고 코드 카드로 넘어간다
+    if (simProg.value === 'code' && robot.connected) {
+      releaseAllInputs();
+      try { await link.disconnect(); } catch (e) { toast(e.message, 'bad'); }
+    }
+    syncKind();
+    if (simProg.value === 'code') $('#cardCode').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
   syncKind();
 
   $('#btnConnect').addEventListener('click', () => connect());
