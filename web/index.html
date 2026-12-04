@@ -326,6 +326,43 @@
     <ol id="log" class="log" aria-live="off"></ol>
   </section>
 
+  <!-- 하드웨어 구조(분해도): 핀 연결 앞에서 부품 구성과 조립 순서를 보여 준다 (js/ui-explode.js) -->
+  <section class="card xp-card" id="cardExplode" aria-labelledby="hExplode">
+    <div class="xp-head"><h2 id="hExplode">하드웨어 구조 (분해도)</h2><button id="btnOttoXp" type="button">조립된 모습 보기</button></div>
+    <svg id="ottoXp" viewBox="0 0 900 900" role="img" aria-label="Otto 등각투상 분해도: 발, 발목 서보, 다리, 다리 서보, 몸통, 나노 쉴드, 팔 서보, 팔, 머리, 초음파 센서, LED 매트릭스, 터치 센서, BLE 모듈, MPU6050, 부저"></svg>
+    <p class="muted small" style="text-align:center">앞·왼쪽·위에서 본 등각투상도입니다. 부품에 마우스를 올리거나 아래 목록을 가리키면 해당 부품이 강조됩니다. 버튼으로 분해 ↔ 조립 모습을 바꿀 수 있습니다.</p>
+    <ol class="xplist" id="ottoXpList">
+      <li data-part="1"><b>발 ×2</b> — 발목 서보의 혼(십자 날개)을 발 홈에 끼우고 작은 나사로 고정합니다.</li>
+      <li data-part="2"><b>발목 서보 ×2</b> <span data-pins="legs:2+3"></span> — 다리 안 아래쪽에 넣습니다. 축이 앞을 향해 발을 좌우로 기울입니다(걸을 때 몸을 들어 올림).</li>
+      <li data-part="3"><b>다리 ×2</b> — 아래에 발목 서보를 품고, 위쪽은 다리 서보 혼에 끼웁니다.</li>
+      <li data-part="4"><b>다리 서보 ×2</b> <span data-pins="legs:0+1"></span> — 몸통 바닥 구멍에 끼우고 축이 아래로 나와 다리를 앞뒤로 돌립니다.</li>
+      <li data-part="5"><b>몸통</b> — 다리 서보·팔 서보·나노 쉴드·모듈이 모두 들어가는 상자입니다. 서보를 끼우기 전에 모두 90°(가운데)로 맞춰 둡니다.</li>
+      <li data-part="6"><b>아두이노 나노 + 확장 쉴드</b> <span data-pins="usb"></span> — 몸통 뒤쪽에 세워 답니다. 모든 부품 선(G·V·S)이 여기로 모입니다.</li>
+      <li data-part="7"><b>팔 서보 ×2</b> <span data-pins="arms"></span> — 몸통 위쪽 양옆 벽에 끼우고 축이 바깥을 향하게 합니다(포스터 2단계).</li>
+      <li data-part="8"><b>팔 ×2</b> — 팔 서보 혼에 끼워 옆으로 들어 올립니다.</li>
+      <li data-part="9"><b>머리</b> — 아래가 열린 상자입니다. 선을 정리한 뒤 몸통 위에 덮어 끼웁니다(포스터 9단계).</li>
+      <li data-part="10"><b>초음파 센서 (눈)</b> <span data-pins="us"></span> — 머리 앞 두 구멍에 송신·수신부를 끼웁니다.</li>
+      <li data-part="11"><b>LED 매트릭스 8×8</b> <span data-pins="mtx"></span> — LED 홀더에 넣어 머리 앞 아래쪽에 답니다. 입모양·글자를 표시합니다.</li>
+      <li data-part="12"><b>터치 센서</b> <span data-pins="touch"></span> — 머리 윗면 가운데. 누르면 멈추거나 인사합니다.</li>
+      <li data-part="13"><b>BLE 모듈</b> <span data-pins="ble"></span> — 몸통 안 빈 곳에 고정합니다. 웹과 블루투스로 통신합니다.</li>
+      <li data-part="14"><b>MPU6050 기울기 센서</b> <span data-pins="imu"></span> — 몸통 바닥에 평평하게 고정해 기울기·넘어짐을 잽니다.</li>
+      <li data-part="15"><b>부저</b> <span data-pins="buz"></span> — 몸통 안. 소리·노래를 냅니다.</li>
+    </ol>
+    <details class="xpsteps">
+      <summary>조립 순서 (Otto Humanoid 설명서 요약)</summary>
+      <ol>
+        <li>서보 6개를 모두 90°로 맞춘다(펌웨어 업로드 후 보정 카드 사용 가능).</li>
+        <li>발목 서보를 다리에 넣고, 서보 혼을 발에 끼워 나사로 고정한다.</li>
+        <li>다리 서보를 몸통 바닥에 끼우고 혼으로 다리 윗부분을 고정한다.</li>
+        <li>팔 서보를 몸통 위쪽 양옆에 끼우고 팔을 혼에 연결한다.</li>
+        <li>나노 확장 쉴드를 몸통 뒤쪽에 달고, 서보·센서 선을 핀 연결 표대로 꽂는다(오렌지 = S, 빨강 = V, 갈색 = G).</li>
+        <li>BLE 모듈·MPU6050·부저를 몸통 안에 고정한다.</li>
+        <li>초음파 센서와 LED 매트릭스(홀더)·터치 센서를 머리에 달고, 선을 정리해 머리를 몸통 위에 덮는다.</li>
+      </ol>
+    </details>
+    <p class="muted small">참고: <code>ref/OttoDIYHumanoidmanual.pdf</code>(Otto DIY Humanoid 확장 설명서, ottodiy.com). 그림은 이 로봇의 부품에 맞춰 새로 그린 개념도로 크기 비율은 실측이 아닙니다.</p>
+  </section>
+
   <!-- 핀 연결 -->
   <section class="card pin-card" id="cardPins" aria-labelledby="hPins">
     <h2 id="hPins">핀 연결 (아두이노 나노 확장 쉴드)</h2>

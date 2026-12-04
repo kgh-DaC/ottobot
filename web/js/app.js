@@ -11,6 +11,7 @@ import { initExpress } from './ui-express.js';
 import { initCalib } from './ui-calib.js';
 import { initDemoPanel } from './ui-demo.js';
 import { initPins } from './ui-pins.js';
+import { initExplode } from './ui-explode.js';
 import { initTwin } from './ui-twin.js';
 import { initCode } from './ui-code.js';
 import { initMasonry } from './layout.js';
@@ -519,6 +520,7 @@ initSensors(ctx);
 initExpress(ctx);
 initCalib(ctx);
 initPins();
+try { initExplode(); } catch (e) { console.error('분해도 초기화 실패', e); }
 let twin = null;
 try { twin = initTwin(ctx); } catch (e) { console.error('3D 형상 초기화 실패', e); }
 try { initCode(ctx, twin); } catch (e) { console.error('내 코드 시뮬레이션 초기화 실패', e); }

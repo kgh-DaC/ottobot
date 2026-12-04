@@ -36,6 +36,7 @@ web/
     ├── ui-twin.js         3D 형상(three.js): link 'tx'(보낸 명령)로 다리·팔·LED, 텔레메트리로 기울기·거리·터치·넘어짐
     ├── layout.js          카드 블록(메이슨리) 배치: 카드마다 grid-row-end: span N, 빈칸은 dense로 채움
     ├── ui-code.js         내 코드 시뮬레이션 카드: .ino 실행 → ui-twin 직접 모드(setDirect)로 서보 각도·LED·센서 표시
+    ├── ui-explode.js      하드웨어 구조(분해도) 카드: 부품을 mm 상자·원통으로 정의해 등각 투영 SVG, 분해↔조립 전환(형태 참고 ref/OttoDIYHumanoidmanual.pdf)
     └── arduino_sim.js     일반 스크립트(window.ArduinoSim). SMARS 저장소 twin/web/arduino_sim.js의 복사본 — 여기서 고치지 말고 원본을 고친 뒤 복사(번들 대상 아님)
 web/vendor/three-r160-bundle.js   three.js r160 + OrbitControls 로컬 묶음(SMARS 트윈과 같은 파일, window.SMARS_THREE). 외부 CDN 금지 원칙의 예외가 아니라 로컬 파일
 ```
